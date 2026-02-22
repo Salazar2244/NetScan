@@ -1,5 +1,6 @@
 import socket
 import tqdm
+import threading
 
 def scan_port(host,port):
     try:   
@@ -12,17 +13,25 @@ def scan_port(host,port):
             print(f"Le port {port} est ouvert")
         else:
             print(f"Le port {port} est fermé")
+
     except Exception as e:
         print("Erreur : ",e)
 
 
 
-def scan_ports(host):
+def scan_ports(host,ports):
+    threads = [] # Sera utile pour que tous les threads s'attendent
     try:
-        for port in tqdm.tqdm(range(1024),colour='green', desc='Scan en cours...' ): # On scan tous les ports importants de la machine
-            scan_port(host,port)
+        for port in tqdm.tqdm(ports,colour='green'):
+            t = threading.Thread(target=scan_port, args=(host, port))
+            threads.append(t)
+            t.start()
+
+        for t in threads:
+            t.join()
+
     except Exception as e:
-        print("Erreur :",e)
+        print("Erreur : ",e)
 
 if __name__ == "__main__":
-    scan_ports("127.0.0.1")
+    scan_ports("127.0.0.1", range(20, 100))
