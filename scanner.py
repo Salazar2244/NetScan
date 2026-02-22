@@ -1,4 +1,5 @@
 import socket
+import tqdm
 
 def scan_port(host,port):
     try:   
@@ -13,5 +14,15 @@ def scan_port(host,port):
             print(f"Le port {port} est fermé")
     except Exception as e:
         print("Erreur : ",e)
+
+
+
+def scan_ports(host):
+    try:
+        for port in tqdm.tqdm(range(1024),colour='green', desc='Scan en cours...' ): # On scan tous les ports importants de la machine
+            scan_port(host,port)
+    except Exception as e:
+        print("Erreur :",e)
+
 if __name__ == "__main__":
-    scan_port("127.0.0.1", 8000)
+    scan_ports("127.0.0.1")
